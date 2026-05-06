@@ -1,0 +1,270 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap');
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --safe-area-top: env(safe-area-inset-top, 0px);
+    --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: #FAFAF8;
+    color: #151515;
+    font-family: 'Be Vietnam Pro', 'Helvetica Neue', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background-image:
+      radial-gradient(circle at 15% 0%, rgba(123,45,78,0.03), transparent 35%),
+      radial-gradient(circle at 85% 12%, rgba(184,149,106,0.06), transparent 40%),
+      linear-gradient(180deg, #ffffff 0%, #fafaf8 60%, #f4f2ef 100%);
+    background-attachment: fixed;
+    touch-action: manipulation;
+    padding-top: var(--safe-area-top);
+    padding-bottom: var(--safe-area-bottom);
+  }
+
+  ::selection {
+    background: rgba(123,45,78,0.16);
+    color: #5A1E38;
+  }
+
+  /* Smooth touch scrolling for all scrollable areas */
+  * {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  button, a {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@layer utilities {
+  .glass-bg {
+    background: rgba(255, 255, 255, 0.68);
+    backdrop-filter: blur(28px) saturate(150%);
+    -webkit-backdrop-filter: blur(28px) saturate(150%);
+  }
+
+  .futuristic-panel {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow: 0 12px 40px rgba(42,31,22,0.04);
+  }
+
+  .mesh-line {
+    display: none;
+  }
+
+  .text-gradient-wine {
+    background: linear-gradient(135deg, #5A1E38, #9E4068 48%, #B8956A);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .hide-scrollbar::-webkit-scrollbar { display: none; }
+  .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  /* Momentum scroll with snap for category pills */
+  .scroll-momentum {
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    scroll-padding: 0 16px;
+  }
+  .scroll-momentum > * {
+    scroll-snap-align: start;
+  }
+
+  /* Shimmer skeleton */
+  .skeleton-shimmer {
+    background: linear-gradient(90deg, #F0EDEA 25%, #E8E3DE 50%, #F0EDEA 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.8s ease-in-out infinite;
+  }
+
+  /* Button ripple container */
+  .btn-ripple {
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-ripple::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, rgba(255,255,255,0.3) 10%, transparent 10.01%);
+    transform: scale(10);
+    opacity: 0;
+    transition: transform 0.5s, opacity 0.8s;
+  }
+  .btn-ripple:active::after {
+    transform: scale(0);
+    opacity: 1;
+    transition: 0s;
+  }
+
+  /* Card press feedback */
+  .card-press {
+    transition: transform 0.15s ease, box-shadow 0.3s ease;
+  }
+  .card-press:active {
+    transform: scale(0.98) !important;
+  }
+
+  /* Wine bottle 3D tilt on hover */
+  .bottle-tilt {
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    transform-style: preserve-3d;
+  }
+  .group:hover .bottle-tilt {
+    transform: perspective(800px) rotateY(-6deg) rotateX(3deg) scale(1.08);
+  }
+  /* On touch devices, tilt on active instead */
+  @media (hover: none) {
+    .group:hover .bottle-tilt {
+      transform: none;
+    }
+    .group:active .bottle-tilt {
+      transform: perspective(800px) rotateY(-4deg) scale(1.05);
+    }
+  }
+
+  /* Blur-up image loading */
+  .img-blur-up {
+    filter: blur(12px);
+    transition: filter 0.5s ease;
+  }
+  .img-blur-up.loaded {
+    filter: blur(0);
+  }
+
+  /* Parallax layer */
+  .parallax-slow {
+    will-change: transform;
+  }
+
+  /* Range slider custom */
+  .range-wine::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #7B2D4E;
+    border: 3px solid white;
+    box-shadow: 0 2px 8px rgba(123,45,78,0.3);
+    cursor: pointer;
+  }
+  .range-wine::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(to right, #E8E3DE, #7B2D4E);
+  }
+  .range-wine {
+    -webkit-appearance: none;
+    width: 100%;
+    background: transparent;
+  }
+
+  /* Scroll-to-top button */
+  .scroll-top-btn {
+    transition: opacity 0.3s, transform 0.3s;
+  }
+
+  /* View transition crossfade */
+  .view-enter {
+    animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .view-exit {
+    animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) reverse;
+  }
+
+  /* Swipe indicator */
+  .swipe-indicator {
+    width: 40px;
+    height: 4px;
+    border-radius: 2px;
+    background: #D4CFC9;
+    margin: 0 auto;
+  }
+
+  /* Safe area padding */
+  .pb-safe {
+    padding-bottom: max(1.25rem, env(safe-area-inset-bottom, 1.25rem));
+  }
+}
+
+/* Reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .parallax-slow {
+    transform: none !important;
+  }
+
+  .bottle-tilt {
+    transform: none !important;
+  }
+
+  .animate-float {
+    animation: none !important;
+  }
+
+  .animate-pulseGlow {
+    animation: none !important;
+  }
+
+  .mesh-line {
+    display: none;
+  }
+}
+
+/* iPad-specific optimizations */
+@media (min-width: 768px) and (max-width: 1366px) and (pointer: coarse) {
+  body {
+    font-size: 16px;
+  }
+
+  /* Larger range slider thumb for touch */
+  .range-wine::-webkit-slider-thumb {
+    width: 28px;
+    height: 28px;
+    border: 3.5px solid white;
+    box-shadow: 0 3px 12px rgba(123,45,78,0.35);
+  }
+
+  .range-wine::-webkit-slider-runnable-track {
+    height: 8px;
+    border-radius: 4px;
+  }
+
+  /* Better touch targets for cards */
+  .card-press:active {
+    transform: scale(0.985) !important;
+  }
+}
+
+/* iPad landscape specific */
+@media (min-width: 1024px) and (max-width: 1366px) and (pointer: coarse) {
+  /* Ensure sidebar nav has good spacing */
+  .hide-scrollbar {
+    scrollbar-width: none;
+  }
+}

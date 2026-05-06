@@ -1,0 +1,121 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Restaurant {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  address   String?
+  phone     String?
+  logoUrl   String?  @map("logo_url")
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  menuItems   MenuItem[]
+  orders      Order[]
+  pairingLogs PairingLog[]
+
+  @@map("restaurants")
+}
+
+model MenuItem {
+  id            String   @id @default(cuid())
+  restaurantId  String   @map("restaurant_id")
+  name          String
+  nameEn        String?  @map("name_en")
+  category      String
+  categoryIcon  String?  @map("category_icon")
+  price         Int
+  priceUnit     String?  @map("price_unit")
+  description   String?
+  descriptionEn String?  @map("description_en")
+  imageUrl      String?  @map("image_url")
+  pairingTags   String   @default("[]") @map("pairing_tags") // JSON array
+  isAvailable   Boolean  @default(true) @map("is_available")
+  sortOrder     Int      @default(0) @map("sort_order")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  restaurant  Restaurant   @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  pairingLogs PairingLog[]
+
+  @@map("menu_items")
+}
+
+model Wine {
+  id              String   @id @default(cuid())
+  name            String
+  country         String
+  countryFlag     String?  @map("country_flag")
+  region          String
+  type            String   // red, white, rosé, sparkling
+  grapes          String   @default("[]") // JSON array
+  vintage         String?
+  abv             String?
+  price           Int
+  description     String?
+  imageUrl        String?  @map("image_url")
+  servingTemp     String?  @map("serving_temp")
+  tastingNotes    String   @default("[]") @map("tasting_notes") // JSON array
+  characteristics String?  // JSON object { dryness, body, tannin, acidity }
+  foodPairing     String   @default("[]") @map("food_pairing") // JSON array
+  pairingTags     String   @default("[]") @map("pairing_tags") // JSON array
+  isPairingWine   Boolean  @default(false) @map("is_pairing_wine")
+  isActive        Boolean  @default(true) @map("is_active")
+  sortOrder       Int      @default(0) @map("sort_order")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  orderItems  OrderItem[]
+  pairingLogs PairingLog[]
+
+  @@map("wines")
+}
+
+model Order {
+  id           String      @id @default(cuid())
+  restaurantId String      @map("restaurant_id")
+  status       String      @default("pending")
+  note         String?
+  createdAt    DateTime    @default(now()) @map("created_at")
+  updatedAt    DateTime    @updatedAt @map("updated_at")
+
+  restaurant Restaurant  @relation(fields: [restaurantId], references: [id])
+  items      OrderItem[]
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id       String @id @default(cuid())
+  orderId  String @map("order_id")
+  wineId   String @map("wine_id")
+  quantity Int
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  wine  Wine  @relation(fields: [wineId], references: [id])
+
+  @@map("order_items")
+}
+
+model PairingLog {
+  id           String   @id @default(cuid())
+  restaurantId String   @map("restaurant_id")
+  menuItemId   String   @map("menu_item_id")
+  wineId       String   @map("wine_id")
+  score        Int
+  viewedAt     DateTime @default(now()) @map("viewed_at")
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id])
+  menuItem   MenuItem   @relation(fields: [menuItemId], references: [id])
+  wine       Wine       @relation(fields: [wineId], references: [id])
+
+  @@map("pairing_logs")
+}
